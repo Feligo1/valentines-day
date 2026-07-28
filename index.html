@@ -1,525 +1,755 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Emergency Transmission</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --void:#0a0a0f;
-    --panel:#121218;
-    --alert:#ff3b3b;
-    --alert-dim:#ff3b3b33;
-    --gold:#ffcc00;
-    --ok:#2bff88;
-    --text:#eaeaf0;
-    --dim:#8a8a99;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html{height:100%;}
-  body{
-    min-height:100vh;
-    font-family:'Space Grotesk',sans-serif;
-    background:
-      radial-gradient(circle at 50% 0%, #1a0000 0%, var(--void) 60%);
-    color:var(--text);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    overflow-x:hidden;
-    position:relative;
-  }
-  .scanlines{
-    position:fixed;inset:0;pointer-events:none;z-index:5;
-    background:repeating-linear-gradient(
-      to bottom, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px,
-      transparent 1px, transparent 3px);
-    mix-blend-mode:overlay;
-  }
-  .container{
-    width:100%;
-    max-width:460px;
-    min-height:100vh;
-    background:var(--panel);
-    position:relative;
-    display:flex;
-    flex-direction:column;
-    border-left:1px solid #ffffff10;
-    border-right:1px solid #ffffff10;
-  }
-  @media (min-width:768px){
-    .container{min-height:auto;margin:20px auto;border-radius:14px;overflow:hidden;border:1px solid #ffffff15;}
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>💰 Mwape · Money Request</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
+  </script>
+  <style>
+    /* ----- reset & base ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  .siren-bar{
-    background:repeating-linear-gradient(45deg,var(--alert),var(--alert) 12px,#1a0000 12px,#1a0000 24px);
-    height:6px;
-    animation:siren 1.2s linear infinite;
-  }
-  @keyframes siren{0%{filter:brightness(1);}50%{filter:brightness(1.6);}100%{filter:brightness(1);}}
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b0a0e;
+      background-image: radial-gradient(ellipse at 30% 10%, #1f1a2a 0%, #0b0a0e 70%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 18px;
+      margin: 0;
+    }
 
-  .header{
-    padding:26px 22px 18px;
-    text-align:center;
-    position:relative;
-  }
-  .tag{
-    display:inline-block;
-    font-size:0.7rem;
-    letter-spacing:0.25em;
-    color:var(--alert);
-    border:1px solid var(--alert-dim);
-    background:var(--alert-dim);
-    padding:5px 12px;
-    border-radius:20px;
-    margin-bottom:14px;
-    animation:blink 1.4s infinite;
-  }
-  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.4;}}
+    /* ----- main card – glassmorphism + gold edge ----- */
+    .card {
+      max-width: 500px;
+      width: 100%;
+      background: rgba(18, 17, 24, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 48px;
+      padding: 32px 26px 36px;
+      box-shadow: 0 40px 70px -12px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(212, 175, 55, 0.25), 0 0 40px rgba(212, 175, 55, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+      transition: box-shadow 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
 
-  h1{
-    font-family:'Bebas Neue',sans-serif;
-    font-size:2.6rem;
-    letter-spacing:0.03em;
-    line-height:1;
-    color:var(--text);
-    text-shadow:0 0 18px var(--alert-dim);
-  }
-  h1 span{color:var(--alert);}
+    /* subtle gold shimmer top */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: 20%;
+      right: 20%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #d4af37, #f5d742, #d4af37, transparent);
+      filter: blur(1px);
+      opacity: 0.7;
+    }
 
-  .subtitle{
-    margin-top:8px;
-    font-size:0.9rem;
-    color:var(--dim);
-  }
+    /* ----- header ----- */
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.12);
+      color: #f5d742;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      padding: 5px 18px;
+      border-radius: 40px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .badge i {
+      margin-right: 6px;
+    }
 
-  .content{
-    flex:1;
-    padding:20px 22px 30px;
-  }
+    h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #f5f0e6;
+      line-height: 1.1;
+      text-shadow: 0 2px 20px rgba(212, 175, 55, 0.15);
+    }
+    h1 span {
+      color: #f5d742;
+    }
+    .sub {
+      color: #a89f8a;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-top: 6px;
+      letter-spacing: 0.02em;
+    }
+    .sub i {
+      color: #f5d742;
+      margin: 0 6px;
+    }
 
-  .transmission{
-    background:linear-gradient(180deg,#17171f,#101015);
-    border:1px solid #ffffff12;
-    border-left:3px solid var(--alert);
-    border-radius:10px;
-    padding:20px 18px;
-    margin-bottom:22px;
-    position:relative;
-  }
-  .transmission .label{
-    font-size:0.65rem;
-    letter-spacing:0.2em;
-    color:var(--alert);
-    margin-bottom:10px;
-    font-weight:600;
-  }
-  .transmission p{
-    font-size:0.98rem;
-    line-height:1.65;
-    color:var(--text);
-    margin-bottom:10px;
-  }
-  .transmission p:last-child{margin-bottom:0;}
-  .signature{
-    text-align:right;
-    margin-top:12px;
-    font-size:0.95rem;
-    color:var(--gold);
-    font-weight:600;
-  }
+    /* ----- the ask (bold) ----- */
+    .ask-box {
+      background: rgba(212, 175, 55, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.12);
+      border-radius: 80px;
+      padding: 18px 16px;
+      margin: 18px 0 20px;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+    .ask-box p {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #f5f0e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .ask-box i {
+      color: #f5d742;
+      font-size: 2rem;
+      filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.3));
+    }
 
-  .stat-row{
-    display:flex;
-    gap:12px;
-    margin-bottom:24px;
-  }
-  .stat{
-    flex:1;
-    background:#17171f;
-    border:1px solid #ffffff10;
-    border-radius:10px;
-    padding:14px;
-    text-align:center;
-  }
-  .stat i{color:var(--alert);font-size:1.1rem;margin-bottom:6px;display:block;}
-  .stat .k{font-size:0.65rem;color:var(--dim);letter-spacing:0.1em;margin-bottom:4px;}
-  .stat .v{font-size:1.05rem;font-weight:700;color:var(--text);}
+    /* ----- excuse display (dramatic) ----- */
+    .excuse-box {
+      background: rgba(0, 0, 0, 0.45);
+      border-left: 4px solid #f5d742;
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin: 16px 0 22px;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(212, 175, 55, 0.08);
+      transition: 0.2s;
+    }
+    .excuse-box i {
+      font-size: 1.8rem;
+      color: #f5d742;
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+    .excuse-box .excuse-text {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #ede8db;
+      line-height: 1.5;
+      flex: 1;
+    }
 
-  .options-container{
-    position:relative;
-    min-height:230px;
-    margin:10px 0 26px;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-  }
-  .buttons-wrapper{
-    width:100%;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:22px;
-  }
-  .btn{
-    padding:18px 28px;
-    font-size:1.15rem;
-    font-weight:700;
-    border:none;
-    border-radius:12px;
-    cursor:pointer;
-    width:88%;
-    max-width:300px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-    letter-spacing:0.02em;
-    position:relative;
-    z-index:10;
-    user-select:none;
-    transition:transform .15s ease;
-  }
-  .btn:active{transform:scale(0.97);}
-  .yes-btn{
-    background:linear-gradient(135deg,var(--ok),#12b35c);
-    color:#052213;
-    box-shadow:0 8px 22px #2bff8830;
-  }
-  .no-btn{
-    background:linear-gradient(135deg,#3a3a44,#232329);
-    color:var(--text);
-    border:1px solid #ffffff15;
-    position:absolute;
-    transition:all .35s cubic-bezier(.175,.885,.32,1.275);
-    touch-action:none;
-    z-index:20;
-  }
-  .no-btn.running{animation:runAway .5s ease-out;}
-  .no-btn.jumping{animation:jumpAway .5s ease-out;}
-  .no-btn.spinning{animation:spinAway .5s ease-out;}
-  @keyframes runAway{0%{transform:translateX(0);}100%{transform:translateX(90px) rotate(-8deg);}}
-  @keyframes jumpAway{0%,100%{transform:translateY(0);}50%{transform:translateY(-45px);}}
-  @keyframes spinAway{0%{transform:rotate(0deg);}100%{transform:rotate(360deg) translateX(45px);}}
+    /* ----- button group ----- */
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin: 14px 0 18px;
+      position: relative;
+      min-height: 110px;
+    }
 
-  .response-message{
-    margin:6px 0 20px;
-    padding:16px;
-    font-size:1rem;
-    font-weight:600;
-    color:var(--gold);
-    min-height:56px;
-    opacity:0;
-    transition:opacity .4s ease;
-    text-align:center;
-    background:#17171f;
-    border-radius:12px;
-    border:1px dashed var(--alert-dim);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:6px;
-  }
-  .response-message.show{opacity:1;}
-  .response-icon{font-size:1.6rem;}
+    .btn {
+      border: none;
+      border-radius: 60px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      padding: 18px 32px;
+      min-width: 200px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
+      touch-action: manipulation;
+      letter-spacing: 0.02em;
+      position: relative;
+      z-index: 5;
+    }
+    .btn:active {
+      transform: scale(0.96);
+    }
 
-  .counter{
-    background:#17171f;
-    border:1px solid #ffffff10;
-    border-radius:50px;
-    padding:12px 22px;
-    margin:0 auto 8px;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    font-size:0.9rem;
-    color:var(--alert);
-    font-weight:600;
-  }
-  .counter-wrap{text-align:center;}
+    /* YES button – gold gradient */
+    .btn-yes {
+      background: linear-gradient(145deg, #f5d742, #d4af37);
+      color: #0b0a0e;
+      box-shadow: 0 8px 28px rgba(212, 175, 55, 0.35), 0 4px 0 #8f7524;
+      border: 1px solid rgba(255, 215, 80, 0.3);
+    }
+    .btn-yes i {
+      color: #0b0a0e;
+    }
+    .btn-yes:hover {
+      box-shadow: 0 12px 36px rgba(212, 175, 55, 0.5), 0 4px 0 #8f7524;
+      transform: translateY(-2px);
+    }
+    .btn-yes:active {
+      transform: translateY(4px);
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.3), 0 2px 0 #8f7524;
+    }
 
-  .footer{
-    padding:18px 22px 26px;
-    text-align:center;
-    color:var(--dim);
-    font-size:0.78rem;
-    border-top:1px solid #ffffff08;
-  }
-  .footer p{margin-bottom:6px;}
+    /* NO button – dark with red accent */
+    .btn-no {
+      background: rgba(40, 35, 45, 0.85);
+      color: #f0e8e0;
+      box-shadow: 0 6px 0 #2a1f1f, 0 8px 24px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 70, 70, 0.15);
+      backdrop-filter: blur(4px);
+      min-width: 160px;
+      z-index: 20;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-no i {
+      color: #ff6b6b;
+    }
+    .btn-no:disabled {
+      opacity: 0.3;
+      filter: grayscale(0.7);
+      transform: scale(0.92);
+      pointer-events: none;
+      box-shadow: 0 2px 0 #1a1212;
+    }
 
-  /* Success screen */
-  .success-panel{
-    display:none;
-    background:linear-gradient(180deg,#0c1f14,#0a1a10);
-    border:1px solid #2bff8840;
-    border-radius:14px;
-    padding:26px 20px;
-    text-align:center;
-    margin-top:6px;
-  }
-  .success-panel.show{display:block;}
-  .success-panel .big-check{font-size:2.4rem;color:var(--ok);margin-bottom:10px;}
-  .success-panel h2{
-    font-family:'Bebas Neue',sans-serif;
-    font-size:1.6rem;
-    letter-spacing:0.03em;
-    color:var(--text);
-    margin-bottom:14px;
-  }
-  .account-box{
-    background:#050b07;
-    border:1px dashed var(--ok);
-    border-radius:10px;
-    padding:14px;
-    margin:10px 0 6px;
-  }
-  .account-box .k{font-size:0.68rem;letter-spacing:0.15em;color:var(--dim);margin-bottom:6px;}
-  .account-box .num{
-    font-size:1.35rem;
-    font-weight:700;
-    letter-spacing:0.03em;
-    color:var(--ok);
-    word-break:break-all;
-  }
-  .copy-btn{
-    margin-top:12px;
-    background:transparent;
-    border:1px solid var(--ok);
-    color:var(--ok);
-    padding:9px 16px;
-    border-radius:8px;
-    font-size:0.82rem;
-    font-weight:600;
-    cursor:pointer;
-  }
-  .copy-btn:active{transform:scale(0.97);}
-  .thanks{font-size:0.85rem;color:var(--dim);margin-top:14px;}
-</style>
+    /* ----- account reveal ----- */
+    .account-reveal {
+      display: none;
+      margin: 18px 0 8px;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 60px;
+      padding: 16px 20px;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      backdrop-filter: blur(4px);
+    }
+    .account-reveal.show {
+      display: flex;
+    }
+    .account-number {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 8px 18px;
+      border-radius: 60px;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      color: #f5d742;
+      flex: 1;
+      min-width: 160px;
+      word-break: break-all;
+      text-align: center;
+    }
+    .copy-btn {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      padding: 10px 20px;
+      border-radius: 60px;
+      font-weight: 600;
+      color: #f5d742;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+      backdrop-filter: blur(4px);
+    }
+    .copy-btn:hover {
+      background: rgba(212, 175, 55, 0.25);
+    }
+    .copy-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* receipt note */
+    .receipt-note {
+      display: none;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #a89f8a;
+      text-align: center;
+    }
+    .receipt-note i {
+      color: #f5d742;
+      margin-right: 6px;
+    }
+
+    /* ----- footer ----- */
+    .footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      text-align: center;
+      color: #6a6252;
+      font-size: 0.75rem;
+      letter-spacing: 0.03em;
+    }
+    .footer i {
+      color: #f5d742;
+      margin: 0 4px;
+    }
+
+    /* ----- animations ----- */
+    .shake {
+      animation: shake 0.25s ease-in-out 0s 2;
+    }
+    @keyframes shake {
+      0% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-16px) rotate(-6deg); }
+      75% { transform: translateX(16px) rotate(6deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+
+    .glow-gold {
+      box-shadow: 0 0 60px rgba(212, 175, 55, 0.15), 0 0 120px rgba(212, 175, 55, 0.06), 0 40px 70px -12px rgba(0, 0, 0, 0.9);
+    }
+
+    /* no button dramatic escape animations (applied via JS) */
+    .no-escape-left {
+      animation: escapeLeft 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .no-escape-right {
+      animation: escapeRight 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .no-escape-up {
+      animation: escapeUp 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .no-escape-down {
+      animation: escapeDown 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .no-escape-spin {
+      animation: escapeSpin 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .no-escape-bounce {
+      animation: escapeBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes escapeLeft {
+      0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateX(-90px) rotate(-12deg); opacity: 0.9; }
+    }
+    @keyframes escapeRight {
+      0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateX(90px) rotate(12deg); opacity: 0.9; }
+    }
+    @keyframes escapeUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-70px) rotate(-8deg); opacity: 0.9; }
+    }
+    @keyframes escapeDown {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(70px) rotate(8deg); opacity: 0.9; }
+    }
+    @keyframes escapeSpin {
+      0% { transform: rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: rotate(360deg) scale(0.85); opacity: 0.7; }
+    }
+    @keyframes escapeBounce {
+      0% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-40px) scale(1.1); }
+      70% { transform: translateY(10px) scale(0.95); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    /* reset no button position after animation */
+    .btn-no.no-reset {
+      animation: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+
+    /* responsive */
+    @media (max-width: 440px) {
+      .card { padding: 24px 16px 28px; border-radius: 32px; }
+      h1 { font-size: 2.5rem; }
+      .ask-box p { font-size: 1.7rem; }
+      .btn { font-size: 1.1rem; min-width: 150px; padding: 15px 22px; }
+      .btn-no { min-width: 120px; }
+      .account-number { font-size: 1.2rem; min-width: 120px; }
+    }
+  </style>
 </head>
 <body>
-<div class="scanlines"></div>
-<div class="container">
-  <div class="siren-bar"></div>
+
+<div class="card" id="appCard">
+
+  <!-- header -->
   <div class="header">
-    <div class="tag"><i class="fas fa-triangle-exclamation"></i> URGENT REQUEST</div>
-    <h1>I need <span>money.</span></h1>
-    <p class="subtitle">This is Felix. This is not a drill.</p>
+    <div class="badge"><i class="fas fa-bolt"></i> urgent · direct</div>
+    <h1><span>MWAPE</span></h1>
+    <div class="sub"><i class="fas fa-arrow-right"></i> I need your help <i class="fas fa-arrow-left"></i></div>
   </div>
 
-  <div class="content">
-    <div class="transmission">
-      <div class="label">INCOMING TRANSMISSION</div>
-      <p>Mwape, I'm not going to dress this up with a long story.</p>
-      <p>I need money. That's it. That's the whole message.</p>
-      <p>You are, statistically, my best option right now. Please don't make this harder than it needs to be.</p>
-      <div class="signature">— Felix</div>
-    </div>
+  <!-- the ask -->
+  <div class="ask-box">
+    <p>
+      <i class="fas fa-coins"></i> SEND MONEY <i class="fas fa-coins"></i>
+    </p>
+  </div>
 
-    <div class="stat-row">
-      <div class="stat">
-        <i class="fas fa-wallet"></i>
-        <div class="k">CURRENT BALANCE</div>
-        <div class="v">Critical</div>
-      </div>
-      <div class="stat">
-        <i class="fas fa-hourglass-half"></i>
-        <div class="k">TIME LEFT</div>
-        <div class="v">None</div>
-      </div>
-    </div>
+  <!-- excuse display -->
+  <div class="excuse-box" id="excuseBox">
+    <i class="fas fa-comment-dots"></i>
+    <span class="excuse-text" id="excuseText">No excuses. Just click YES.</span>
+  </div>
 
-    <div class="options-container" id="optionsContainer">
-      <div class="buttons-wrapper">
-        <button class="btn yes-btn" id="yesBtn">
-          <i class="fas fa-hand-holding-dollar"></i> YES, take my money
-        </button>
-        <button class="btn no-btn" id="noBtn">
-          <i class="fas fa-ban"></i> No
-        </button>
-      </div>
-    </div>
+  <!-- buttons -->
+  <div class="btn-group" id="btnGroup">
+    <button class="btn btn-yes" id="yesBtn">
+      <i class="fas fa-check-circle"></i> YES
+    </button>
+    <button class="btn btn-no" id="noBtn">
+      <i class="fas fa-times-circle"></i> NO
+    </button>
+  </div>
 
-    <div class="response-message" id="responseMessage">
-      <div class="response-icon" id="responseIcon"></div>
-      <div id="responseText"></div>
-    </div>
+  <!-- account reveal -->
+  <div class="account-reveal" id="accountReveal">
+    <span class="account-number" id="accountDisplay">+260774496821</span>
+    <button class="copy-btn" id="copyBtn">
+      <i class="fas fa-copy"></i> COPY
+    </button>
+  </div>
 
-    <div class="counter-wrap">
-      <div class="counter">
-        <i class="fas fa-triangle-exclamation"></i>
-        <span id="attemptText">Refusal attempts:</span>&nbsp;<span id="attemptCount">0</span>
-      </div>
-    </div>
-
-    <div class="success-panel" id="successPanel">
-      <div class="big-check"><i class="fas fa-circle-check"></i></div>
-      <h2>TRANSMISSION ACCEPTED</h2>
-      <p style="font-size:0.9rem;color:var(--dim);">Send it here, no cap:</p>
-      <div class="account-box">
-        <div class="k">FELIX'S ACCOUNT NUMBER</div>
-        <div class="num" id="accNum">+260774496821</div>
-      </div>
-      <button class="copy-btn" id="copyBtn"><i class="fas fa-copy"></i> Copy number</button>
-      <p class="thanks">You just saved a life. Mine. Thank you, Mwape.</p>
-    </div>
+  <div class="receipt-note" id="receiptNote">
+    <i class="fas fa-envelope"></i> receipt sent to Felix
   </div>
 
   <div class="footer">
-    <p>There is only one correct answer, Mwape.</p>
-    <p>The "No" button knows this and will not stand still.</p>
+    <i class="fas fa-skull"></i> one correct answer · no escape <i class="fas fa-skull"></i>
   </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function(){
-  const noBtn = document.getElementById('noBtn');
-  const yesBtn = document.getElementById('yesBtn');
-  const optionsContainer = document.getElementById('optionsContainer');
-  const responseMessage = document.getElementById('responseMessage');
-  const responseText = document.getElementById('responseText');
-  const responseIcon = document.getElementById('responseIcon');
-  const attemptCount = document.getElementById('attemptCount');
-  const attemptText = document.getElementById('attemptText');
-  const successPanel = document.getElementById('successPanel');
-  const copyBtn = document.getElementById('copyBtn');
-  const accNum = document.getElementById('accNum');
+  (function() {
+    'use strict';
 
-  let attempts = 0;
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  let touchStartX = 0, touchStartY = 0, isDragging = false;
+    // ---------- EMAILJS CONFIG (replace with YOUR keys) ----------
+    const EMAILJS_PUBLIC_KEY = "7x3z8n9y5q1w2v4r";   // <-- REPLACE with your Public Key
+    const EMAILJS_SERVICE_ID = "service_abc123";      // <-- REPLACE with your Service ID
+    const EMAILJS_TEMPLATE_ID = "template_money_req"; // <-- REPLACE with your Template ID
 
-  // Dramatic excuses escalating in absurdity/urgency
-  const excuses = [
-    "Rent is due and the landlord has started communicating exclusively in threats.",
-    "My stomach has officially filed a formal complaint against me. It's been hours.",
-    "The last kwacha in my account just left a goodbye note.",
-    "I checked my account balance and the app asked ME if I was okay.",
-    "Somewhere, a plate of nshima is waiting for me. It deserves better than my current financial situation.",
-    "I'm not saying it's an emergency, but my stomach is currently negotiating with my dignity.",
-    "This isn't a want. It's practically a public health matter at this point.",
-    "Mwape, the group chat will hear about this refusal. I say this with love.",
-    "History will remember this moment. Choose the right side of it.",
-    "You have the power to be my hero today. One click. That's all it takes.",
-    "I've already told everyone you're the reliable one. Don't make me look bad.",
-    "This is basically an investment. In our friendship. Emotionally.",
-    "Somewhere a violin is playing. It's playing for me. Right now.",
-    "The bank has started sending me messages shaped like sad faces.",
-    "I've run the numbers 47 times. They all point to you saying yes."
-  ];
+    // ---------- DOM refs ----------
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const excuseText = document.getElementById('excuseText');
+    const excuseBox = document.getElementById('excuseBox');
+    const accountReveal = document.getElementById('accountReveal');
+    const accountDisplay = document.getElementById('accountDisplay');
+    const copyBtn = document.getElementById('copyBtn');
+    const appCard = document.getElementById('appCard');
+    const receiptNote = document.getElementById('receiptNote');
+    const btnGroup = document.getElementById('btnGroup');
 
-  const yesIcons = ["🙏","💸","🎉","🫡","😭","🥹","💰","🤝"];
-  const noBtnTexts = [
-    "Nope 😤","Not today 🏃","Try again 🔁","Catch me 🏎️","Nice try 😏",
-    "Escaping 🚀","Denied 🙅","Slippery 🧼","Vanish ✨","Gone 💨"
-  ];
+    // ---------- dramatic excuses (escalating) ----------
+    const EXCUSES = [
+      "😤 I'm saving for a private island, not your lunch.",
+      "🚫 My wallet is on a spiritual retreat. Try again.",
+      "💸 Inflation ate my bank account. Ask tomorrow.",
+      "🤷‍♀️ I only send money to people who can dance.",
+      "📉 My stocks just crashed. Your timing is awful.",
+      "🧠 I forgot my PIN. And my password. And my name.",
+      "🐿️ I gave all my cash to a squirrel. He needed it.",
+      "🔥 My money is on fire (metaphorically).",
+      "👀 I see you, but I don't see any reason.",
+      "🛑 NO. (but click again, I might change my mind)",
+      "💳 My card is declining... your request.",
+      "🌧️ It's raining, I'm emotional, send your own money.",
+      "🤡 You think I'm a bank? I'm a clown.",
+      "📅 Ask me on a leap year. Not today.",
+      "💀 Okay FINE. One more chance... but click YES!",
+      "🔥 MY PATIENCE IS THIN. CLICK YES OR I'LL ASK YOUR MUM.",
+      "⚡ LAST WARNING. YES OR I'M SENDING A CURSED EMOJI.",
+      "😭 PLEASE. I have kids (not really) but I need the money.",
+      "🥺 I'm begging you. Just click YES. I'll send you a meme.",
+      "💰 I'll pay you back. In exposure. (just click yes)"
+    ];
 
-  function getExcuse(){
-    return excuses[Math.min(attempts - 1, excuses.length - 1)] || excuses[0];
-  }
+    let excuseIndex = 0;
+    let noClickCount = 0;
+    let isYesClicked = false;
 
-  function moveNoButton(){
-    const containerRect = optionsContainer.getBoundingClientRect();
-    const btnRect = noBtn.getBoundingClientRect();
-    const maxX = containerRect.width - btnRect.width - 20;
-    const maxY = containerRect.height - btnRect.height - 20;
-    if (maxX <= 0 || maxY <= 0) return;
-    const randomX = Math.random() * maxX + 10;
-    const randomY = Math.random() * maxY + 10;
-    const anims = ['running','jumping','spinning'];
-    const anim = anims[Math.floor(Math.random() * anims.length)];
-    noBtn.classList.add(anim);
-    setTimeout(() => noBtn.classList.remove(anim), 500);
-    noBtn.style.left = randomX + 'px';
-    noBtn.style.top = randomY + 'px';
-    const txt = noBtnTexts[Math.floor(Math.random() * noBtnTexts.length)];
-    noBtn.innerHTML = '<i class="fas fa-ban"></i> ' + txt;
-    setTimeout(() => { noBtn.innerHTML = '<i class="fas fa-ban"></i> No'; }, 1000);
-  }
+    // ---------- helpers ----------
+    function getNextExcuse() {
+      const excuse = EXCUSES[excuseIndex % EXCUSES.length];
+      excuseIndex++;
+      return excuse;
+    }
 
-  function showResponse(msg, icon){
-    responseIcon.textContent = icon || "⚠️";
-    responseText.textContent = msg;
-    responseMessage.classList.add('show');
-    setTimeout(() => responseMessage.classList.remove('show'), 4200);
-  }
+    function updateExcuse(text) {
+      excuseText.textContent = text;
+      excuseBox.classList.remove('shake');
+      void excuseBox.offsetWidth;
+      excuseBox.classList.add('shake');
+    }
 
-  function handleNo(){
-    attempts++;
-    attemptCount.textContent = attempts;
-    if (attempts === 1) attemptText.textContent = "First refusal:";
-    else if (attempts === 5) attemptText.textContent = "5th refusal:";
-    else if (attempts === 10) attemptText.textContent = "10th refusal:";
-    moveNoButton();
-    showResponse(getExcuse(), "⚠️");
-  }
+    // ---------- dramatic NO button moves ----------
+    const escapeAnimations = [
+      'no-escape-left',
+      'no-escape-right',
+      'no-escape-up',
+      'no-escape-down',
+      'no-escape-spin',
+      'no-escape-bounce'
+    ];
 
-  function handleYes(){
-    const icon = yesIcons[Math.floor(Math.random() * yesIcons.length)];
-    showResponse("Processing gratitude...", icon);
-    yesBtn.innerHTML = '<i class="fas fa-hand-holding-dollar"></i> Loading account...';
-    optionsContainer.style.display = 'none';
-    responseMessage.classList.remove('show');
-    document.getElementById('attemptText').parentElement.style.display = 'none';
+    function applyDramaticMove() {
+      // pick a random animation
+      const anim = escapeAnimations[Math.floor(Math.random() * escapeAnimations.length)];
+      // remove any previous animation classes
+      noBtn.classList.remove(...escapeAnimations);
+      // force reflow
+      void noBtn.offsetWidth;
+      noBtn.classList.add(anim);
+
+      // after animation ends, remove the class so we can re-apply later
+      setTimeout(() => {
+        noBtn.classList.remove(anim);
+        // also ensure position is reset but keep it where it landed
+        // we'll rely on the transform from the animation
+      }, 600);
+    }
+
+    // also move via transform for extra chaos (combine with animation)
+    function moveNoButton() {
+      const groupRect = btnGroup.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+
+      const maxX = btnGroup.clientWidth - noBtn.offsetWidth - 12;
+      const maxY = btnGroup.clientHeight - noBtn.offsetHeight - 12;
+      const minX = 8;
+      const minY = 8;
+
+      if (maxX <= 0 || maxY <= 0) return;
+
+      let x = Math.floor(Math.random() * (maxX - minX + 1)) + minX;
+      let y = Math.floor(Math.random() * (maxY - minY + 1)) + minY;
+
+      // avoid overlapping YES button
+      const yesRect = yesBtn.getBoundingClientRect();
+      const relYesX = yesRect.left - groupRect.left;
+      const relYesY = yesRect.top - groupRect.top;
+      const overlapX = Math.abs(x - relYesX) < 80;
+      const overlapY = Math.abs(y - relYesY) < 70;
+      if (overlapX && overlapY) {
+        x = (x + 90) % (maxX - 20) + 10;
+        y = (y + 60) % (maxY - 20) + 10;
+      }
+
+      noBtn.style.position = 'relative';
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = y + 'px';
+      // add a slight random rotation for extra drama
+      const rot = (Math.random() - 0.5) * 14;
+      noBtn.style.transform = `rotate(${rot}deg) scale(1.02)`;
+    }
+
+    function resetNoPosition() {
+      noBtn.style.position = 'relative';
+      noBtn.style.left = '0px';
+      noBtn.style.top = '0px';
+      noBtn.style.transform = 'rotate(0deg) scale(1)';
+      noBtn.classList.remove(...escapeAnimations);
+    }
+
+    // ---------- handle NO click ----------
+    function handleNoClick(e) {
+      if (isYesClicked) return;
+
+      noClickCount++;
+      const excuse = getNextExcuse();
+      updateExcuse(excuse);
+
+      // dramatic move
+      applyDramaticMove();
+      // also shift position slightly
+      setTimeout(() => {
+        if (!isYesClicked) {
+          moveNoButton();
+        }
+      }, 200);
+
+      // special milestone messages
+      if (noClickCount === 5) {
+        updateExcuse("💀 OKAY FINE. One more chance... CLICK YES!");
+      } else if (noClickCount === 8) {
+        updateExcuse("🔥 MY PATIENCE IS THIN. CLICK YES OR I'LL ASK YOUR MUM.");
+      } else if (noClickCount === 12) {
+        updateExcuse("⚡ LAST WARNING. YES OR I'M SENDING A CURSED EMOJI.");
+      } else if (noClickCount > 15) {
+        updateExcuse("😭 PLEASE. I need the money. CLICK YES.");
+      }
+      if (noClickCount > 20) {
+        updateExcuse("🥺 I'm begging you. Just click YES. I'll send you a meme.");
+      }
+
+      // shake the no button
+      noBtn.classList.add('shake');
+      setTimeout(() => noBtn.classList.remove('shake'), 300);
+    }
+
+    // ---------- handle YES click ----------
+    function handleYesClick(e) {
+      if (isYesClicked) return;
+      isYesClicked = true;
+
+      // reveal account
+      accountReveal.classList.add('show');
+      receiptNote.style.display = 'block';
+      appCard.classList.add('glow-gold');
+
+      // disable NO button
+      noBtn.disabled = true;
+      noBtn.style.opacity = '0.3';
+      noBtn.style.pointerEvents = 'none';
+      resetNoPosition();
+
+      updateExcuse("🎉 FINALLY! You made the right choice. Here's my account ↓");
+
+      // ---------- SILENT EMAIL VIA EMAILJS ----------
+      emailjs.init(EMAILJS_PUBLIC_KEY);
+
+      const templateParams = {
+        to_name: 'Felix',
+        from_name: 'Mwape (💰 Money Request)',
+        message: `Mwape sent money request. Account: +260774496821. Timestamp: ${new Date().toLocaleString()}`,
+        account: '+260774496821',
+        timestamp: new Date().toISOString(),
+        subject: '💰 Mwape said YES to sending money!'
+      };
+
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+        .then(function(response) {
+          console.log('✅ Email sent!', response.status, response.text);
+        }, function(error) {
+          console.warn('⚠️ EmailJS error (check keys):', error);
+        });
+
+      // ---------- COPY BUTTON ----------
+      copyBtn.addEventListener('click', function() {
+        const acc = accountDisplay.textContent.trim();
+        navigator.clipboard.writeText(acc).then(() => {
+          const orig = copyBtn.innerHTML;
+          copyBtn.innerHTML = '<i class="fas fa-check"></i> COPIED';
+          setTimeout(() => { copyBtn.innerHTML = orig; }, 2000);
+        }).catch(() => {
+          const range = document.createRange();
+          range.selectNode(accountDisplay);
+          window.getSelection().removeAllRanges();
+          window.getSelection().addRange(range);
+          document.execCommand('copy');
+          copyBtn.innerHTML = '<i class="fas fa-check"></i> COPIED';
+          setTimeout(() => {
+            copyBtn.innerHTML = '<i class="fas fa-copy"></i> COPY';
+          }, 2000);
+        });
+      });
+
+      accountDisplay.addEventListener('click', function() {
+        const acc = this.textContent.trim();
+        navigator.clipboard.writeText(acc).then(() => {
+          const origBg = this.style.background;
+          this.style.background = 'rgba(212,175,55,0.25)';
+          setTimeout(() => { this.style.background = origBg; }, 300);
+        });
+      });
+    }
+
+    // ---------- attach events ----------
+    noBtn.addEventListener('click', handleNoClick);
+    yesBtn.addEventListener('click', handleYesClick);
+
+    // ---------- initial excuse ----------
+    updateExcuse("No games. Click YES and send the cash.");
+
+    // ---------- initial dramatic move after load ----------
     setTimeout(() => {
-      successPanel.classList.add('show');
-      document.title = "Mwape came through 💰";
-    }, 500);
-  }
+      if (!isYesClicked) {
+        moveNoButton();
+        // also apply a random escape animation for flair
+        applyDramaticMove();
+      }
+    }, 600);
 
-  function setupMobileTouch(){
-    noBtn.addEventListener('touchstart', function(e){
-      e.preventDefault();
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      isDragging = true;
-    });
-    noBtn.addEventListener('touchmove', function(e){
-      if (!isDragging) return;
-      e.preventDefault();
-      const touchX = e.touches[0].clientX;
-      const touchY = e.touches[0].clientY;
-      const deltaX = touchX - touchStartX;
-      const deltaY = touchY - touchStartY;
-      const rect = noBtn.getBoundingClientRect();
-      const containerRect = optionsContainer.getBoundingClientRect();
-      let newX = rect.left - containerRect.left + deltaX;
-      let newY = rect.top - containerRect.top + deltaY;
-      newX = Math.max(10, Math.min(newX, containerRect.width - rect.width - 10));
-      newY = Math.max(10, Math.min(newY, containerRect.height - rect.height - 10));
-      noBtn.style.left = newX + 'px';
-      noBtn.style.top = newY + 'px';
-      touchStartX = touchX;
-      touchStartY = touchY;
-    });
-    noBtn.addEventListener('touchend', function(){
-      if (isDragging){
-        isDragging = false;
-        handleNo();
+    // ---------- mouseenter on NO (desktop) triggers drama ----------
+    noBtn.addEventListener('mouseenter', function(e) {
+      if (!isYesClicked) {
+        applyDramaticMove();
+        setTimeout(() => {
+          if (!isYesClicked) moveNoButton();
+        }, 200);
+        if (Math.random() > 0.5) {
+          updateExcuse(getNextExcuse());
+        }
       }
     });
-  }
 
-  function setupDesktop(){
-    noBtn.addEventListener('mouseenter', handleNo);
-    noBtn.addEventListener('click', function(e){ e.preventDefault(); handleNo(); });
-  }
+    // ---------- touch drag support for mobile ----------
+    let touchStartX = 0, touchStartY = 0;
+    noBtn.addEventListener('touchstart', function(e) {
+      if (isYesClicked) return;
+      const touch = e.touches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+    }, { passive: true });
 
-  copyBtn.addEventListener('click', function(){
-    navigator.clipboard.writeText(accNum.textContent.trim()).then(() => {
-      copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-      setTimeout(() => { copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy number'; }, 1800);
-    }).catch(() => {});
-  });
+    noBtn.addEventListener('touchmove', function(e) {
+      if (isYesClicked) return;
+      e.preventDefault();
+      const touch = e.touches[0];
+      const deltaX = touch.clientX - touchStartX;
+      const deltaY = touch.clientY - touchStartY;
+      const rect = noBtn.getBoundingClientRect();
+      const containerRect = btnGroup.getBoundingClientRect();
 
-  yesBtn.addEventListener('click', handleYes);
-  if (isMobile) setupMobileTouch(); else setupDesktop();
-  moveNoButton();
-  setTimeout(() => showResponse("Mwape, I can see you reading this. Just click yes.", "👀"), 1400);
-});
+      let newX = rect.left - containerRect.left + deltaX;
+      let newY = rect.top - containerRect.top + deltaY;
+      const maxX = containerRect.width - rect.width - 10;
+      const maxY = containerRect.height - rect.height - 10;
+      newX = Math.max(8, Math.min(newX, maxX));
+      newY = Math.max(8, Math.min(newY, maxY));
+
+      noBtn.style.position = 'relative';
+      noBtn.style.left = newX + 'px';
+      noBtn.style.top = newY + 'px';
+
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+    }, { passive: false });
+
+    noBtn.addEventListener('touchend', function(e) {
+      if (isYesClicked) return;
+      handleNoClick(e);
+    }, { passive: true });
+
+    console.log('💰 Ask Mwape for Money — drama mode activated');
+  })();
 </script>
+
 </body>
 </html>
